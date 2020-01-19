@@ -292,7 +292,68 @@ metadata:
 * join name 구문 추가
 * 수정후 prometheus pod 재시작
 ```
-### Kubernetes Monitoring Grafana 설치
+# Kubernetes Monitoring Grafana 설치
+### Namespaces 및 Role, Configmap 생성 
+>모니터링 네임스페이스 구성 모니터링을 위한 파드들은 moniroing namespaces로 설정
+```
+~]# cat service_grafana.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    kubernetes.io/name: grafana-app
+  name: grafana-app
+  namespace: monitoring
+spec:
+  ports:
+  - port: 3000
+    targetPort: 3000
+    nodePort: 30002
+  selector:
+    k8s-app: grafana
+  type: NodePort
+
+# kubectl apply -f service_grafana.yaml
+```
+### grafana deployment
+```
+# cat deployment_grafana.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-app
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      k8s-app: grafana
+  template:
+    metadata:
+      labels:
+        k8s-app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:5.2.3
+        ports:
+        - containerPort: 3000
+          protocol: TCP
+        env:
+        - name: GF_SERVER_HTTP_PORT
+          value: "3000"
+        - name: GF_AUTH_BASIC_ENABLED
+          value: "false"
+        - name: GF_AUTH_ANONYMOUS_ENABLED
+          value: "true"
+        - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+          value: Admin
+        - name: GF_SERVER_ROOT_URL
+          value: /
+
+# kubectl apply -f deployment_grafana.yaml
+```
+
 
 
 
