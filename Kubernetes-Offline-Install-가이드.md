@@ -380,7 +380,39 @@ secret/regcred created
 #명령어 참고 kubectl create secret docker-registry regcred --docker-server=<your-registry-server> --docker-username=<your-name> --docker-password=<your-pword> --docker-email=<your-email>  
 #생성 email은 안넣어도 된다.
 ```
+# kubectl create secret docker-registry regcred-cli --docker-server=https://kubelb:5000 --docker-username=admin --docker-password=admin
 
+# kubectl get secret
+```
+### 생성된 Secret 정보 확인(On KubeMaster01)
+>생성된 정보를 디코딩하여 보여준다.
+```
+# kubectl get secret regcred-cli --output="jsonpath={.data.\.dockerconfigjson}" | base64 --decode
+```
+### 실제 Docker Local Repository 에서 Pulling 하여 PoD 생성 테스트 (On KubeMaster01)
+```
+# vi testapachepod.yaml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-apache
+spec:
+  containers:
+  - name: test-apache
+    image: kubelb:5000/apacheload:0.1
+  imagePullSecrets:
+- name: regcred-cli
+```
+
+### 생성
+```
+# kubectl apply -f testapachepod.yaml
+```
+
+### 확인
+```
+# kubectl get pod 
 ```
 
 
