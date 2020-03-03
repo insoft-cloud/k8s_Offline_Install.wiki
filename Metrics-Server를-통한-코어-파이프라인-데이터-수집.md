@@ -32,3 +32,9 @@ args:
 
 클러스터 내에서 사용하는 인증서가 신뢰되지 않은 경우와 호스트 이름을 찾지 못하는 경우를 방지하기위해 위와 같은 설정
 ```
+
+```
+Error from server (ServiceUnavailable): the server is currently unable to handle the request (get nodes.metrics.k8s.io)
+# kubectl restart kubelet
+
+```
