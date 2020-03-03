@@ -48,9 +48,9 @@ spec:
     spec:
       containers:
       - args:
-        **- --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname**
-        **- --kubelet-insecure-tls**
-        **- --metric-resolution=30s**
+        - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+        - --kubelet-insecure-tls
+        - --metric-resolution=30s
         image: k8s.gcr.io/metrics-server-amd64:v0.3.3
         imagePullPolicy: Always
         name: metrics-server
@@ -61,7 +61,7 @@ spec:
         - mountPath: /tmp
           name: tmp-dir
       dnsPolicy: ClusterFirst
-      **hostNetwork: true**
+      hostNetwork: true
 [...]
 ```
 
@@ -71,5 +71,5 @@ Error from server (ServiceUnavailable): the server is currently unable to handle
 # cp kube-apiserver.yaml kube-apiserver.yaml.bak
 # rm kube-apiserver.yaml
 # kubectl restart kubelet
-**테스트 후 확인 필요 **
+**테스트 후 확인 필요**
 ```
