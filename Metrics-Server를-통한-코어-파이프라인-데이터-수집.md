@@ -25,12 +25,44 @@ error: metrics not available yet
 
 cd deploy/kubernetes/
 vi metrics-server-deployment.yaml
+or
+kubectl edit deploy -n kube-system metrics-server
 
 args:
-          - --kubelet-insecure-tls
-          - --kubelet-preferred-address-types=InternalIP
+- --kubelet-insecure-tls
+- --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+- --metric-resolution=30s
 
-클러스터 내에서 사용하는 인증서가 신뢰되지 않은 경우와 호스트 이름을 찾지 못하는 경우를 방지하기위해 위와 같은 설정
+spec.template아래에 동일한 레벨의 containers 에 내용을 추가
+hostNetwork: true
+
+[...]
+spec:
+  [...]
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        k8s-app: metrics-server
+      name: metrics-server
+    spec:
+      containers:
+      - args:
+        **- --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname**
+        **- --kubelet-insecure-tls**
+        **- --metric-resolution=30s**
+        image: k8s.gcr.io/metrics-server-amd64:v0.3.3
+        imagePullPolicy: Always
+        name: metrics-server
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp-dir
+      dnsPolicy: ClusterFirst
+      **hostNetwork: true**
+[...]
 ```
 
 ```
@@ -39,5 +71,5 @@ Error from server (ServiceUnavailable): the server is currently unable to handle
 # cp kube-apiserver.yaml kube-apiserver.yaml.bak
 # rm kube-apiserver.yaml
 # kubectl restart kubelet
-
+**테스트 후 확인 필요 **
 ```
