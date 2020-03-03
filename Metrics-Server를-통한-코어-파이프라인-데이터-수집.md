@@ -35,6 +35,9 @@ args:
 
 ```
 Error from server (ServiceUnavailable): the server is currently unable to handle the request (get nodes.metrics.k8s.io)
+# cd kubernetes-sysdig-metrics-apiserver
+# cp kube-apiserver.yaml kube-apiserver.yaml.bak
+# rm kube-apiserver.yaml
 # kubectl restart kubelet
 
 ```
